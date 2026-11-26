@@ -1,0 +1,24 @@
+services:
+  ytify:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      # Your domain (A/AAAA record pointing at this VPS) for automatic HTTPS.
+      # Default ":80" serves plain HTTP over the VPS IP: fine for a smoke test,
+      # but the PWA/service worker only activates over HTTPS.
+      # Tip: put SITE_ADDRESS=audio.example.com in a .env file next to this one.
+      - SITE_ADDRESS=${SITE_ADDRESS:-:80}
+      # Cloudflare Worker backend. Change only if you deploy your own worker
+      # (README "Deployment" step 3).
+      - API_UPSTREAM=${API_UPSTREAM:-https://api.ytify.workers.dev}
+    volumes:
+      # Persist TLS certificates and Caddy state across container recreations.
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

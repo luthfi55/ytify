@@ -1,0 +1,29 @@
+# Site address comes from the SITE_ADDRESS env var (docker-compose.yml).
+#   Domain (e.g. audio.example.com) -> automatic HTTPS via Let's Encrypt.
+#   ":80" -> plain HTTP over the VPS IP, for quick testing only:
+#            the PWA/service worker only activates over HTTPS.
+{$SITE_ADDRESS}
+
+encode zstd gzip
+
+# Same-origin API proxy, mirroring netlify.toml's /api/* redirect:
+# strip the /api prefix, forward the rest to the Cloudflare Worker backend.
+handle_path /api/* {
+	reverse_proxy {$API_UPSTREAM} {
+		header_up Host {upstream_hostport}
+	}
+}
+
+handle {
+	try_files {path} /index.html
+
+	# Vite emits content-hashed assets; cache them hard.
+	@immutable path /assets/*
+	header @immutable Cache-Control "public, max-age=31536000, immutable"
+
+	# Never let a browser or intermediary cache the app shell or SW.
+	@shell path /index.html /sw.js /manifest.webmanifest
+	header @shell Cache-Control "no-cache"
+
+	file_server
+}
