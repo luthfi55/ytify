@@ -480,8 +480,8 @@ main.shell:has(.app-player-bar) .app-sidebar {
     }
 
     &:disabled {
-      opacity: 0.35;
-      cursor: default;
+      opacity: 0.75;
+      cursor: not-allowed;
     }
 
     &:hover:not(:disabled),
@@ -564,6 +564,14 @@ main.shell:has(.app-player-bar) .app-sidebar {
     height: 1.5rem;
   }
 
+  .bar-previous,
+  .bar-next {
+    flex: 0 0 1.75rem;
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: 1rem;
+  }
+
   #barPlayButton {
     width: 2.125rem;
     height: 2.125rem;
@@ -572,6 +580,12 @@ main.shell:has(.app-player-bar) .app-sidebar {
       inset: -0.1875rem;
     }
   }
+}
+
+.app-player-bar .bar-controls .bar-next:disabled {
+  color: var(--text2);
+  opacity: 1;
+  cursor: not-allowed;
 }
 
 .bar-seek {
@@ -594,6 +608,8 @@ main.shell:has(.app-player-bar) .app-sidebar {
     min-width: 0;
     height: 0.875rem;
     margin: 0;
+    padding: 0;
+    box-sizing: border-box;
     color: var(--accent);
     font-size: 12px;
     cursor: pointer;
@@ -605,6 +621,8 @@ main.shell:has(.app-player-bar) .app-sidebar {
   align-items: center;
   gap: 0.25rem;
   min-width: 0;
+  padding-right: 0.5rem;
+  box-sizing: border-box;
 
   button {
     width: 1.75rem;
@@ -621,11 +639,13 @@ main.shell:has(.app-player-bar) .app-sidebar {
     --thumb-height: 8px;
     --track-height: 3px;
     --track-color: #3a4049;
-    flex: 0 0 11.75rem;
-    width: 11.75rem;
+    flex: 1 1 auto;
+    width: 100%;
     min-width: 0;
     height: 1rem;
     margin: 0;
+    padding: 0;
+    box-sizing: border-box;
     color: #d7dce1;
     font-size: 12px;
     cursor: pointer;
@@ -636,6 +656,9 @@ main.shell:has(.app-player-bar) .app-sidebar {
 .bar-volume input {
   -webkit-appearance: none;
   appearance: none;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -644,7 +667,11 @@ main.shell:has(.app-player-bar) .app-sidebar {
 
 .bar-seek input::-webkit-slider-runnable-track {
   -webkit-appearance: none;
+  box-sizing: border-box;
+  width: 100%;
   height: 3px;
+  margin: 0;
+  padding: 0;
   border: 0;
   border-radius: 999px;
   background: linear-gradient(
@@ -657,7 +684,11 @@ main.shell:has(.app-player-bar) .app-sidebar {
 
 .bar-volume input::-webkit-slider-runnable-track {
   -webkit-appearance: none;
+  box-sizing: border-box;
+  width: 100%;
   height: 3px;
+  margin: 0;
+  padding: 0;
   border: 0;
   border-radius: 999px;
   background: linear-gradient(
@@ -670,6 +701,7 @@ main.shell:has(.app-player-bar) .app-sidebar {
 
 .bar-seek input::-webkit-slider-thumb {
   -webkit-appearance: none;
+  box-sizing: border-box;
   width: 8px;
   height: 8px;
   margin-top: -2.5px;
@@ -677,10 +709,12 @@ main.shell:has(.app-player-bar) .app-sidebar {
   border-radius: 50%;
   background: #e7ebef;
   box-shadow: none;
+  clip-path: none;
 }
 
 .bar-volume input::-webkit-slider-thumb {
   -webkit-appearance: none;
+  box-sizing: border-box;
   width: 8px;
   height: 8px;
   margin-top: -2.5px;
@@ -688,11 +722,16 @@ main.shell:has(.app-player-bar) .app-sidebar {
   border-radius: 50%;
   background: #f1f3f5;
   box-shadow: none;
+  clip-path: none;
 }
 
 .bar-seek input::-moz-range-track,
 .bar-volume input::-moz-range-track {
+  box-sizing: border-box;
+  width: 100%;
   height: 3px;
+  margin: 0;
+  padding: 0;
   border: 0;
   border-radius: 999px;
   background: #3a4049;
@@ -712,12 +751,15 @@ main.shell:has(.app-player-bar) .app-sidebar {
 
 .bar-seek input::-moz-range-thumb,
 .bar-volume input::-moz-range-thumb {
+  box-sizing: border-box;
   width: 8px;
   height: 8px;
+  margin: 0;
   border: 0;
   border-radius: 50%;
   background: #f1f3f5;
   box-shadow: none;
+  clip-path: none;
 }
 
 .app-player-bar button.bar-expand {

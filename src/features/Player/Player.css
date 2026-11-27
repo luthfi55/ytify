@@ -178,8 +178,33 @@
 
 .slider {
     input {
+        --track-color: #3a4049;
+        box-sizing: border-box;
         width: 100%;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
         color: var(--text2);
+        overflow: visible;
+    }
+
+    input::-webkit-slider-runnable-track {
+        background: linear-gradient(
+                to right,
+                currentColor 0 var(--range-progress, 0%),
+                var(--track-color) var(--range-progress, 0%) 100%
+            )
+            center / 100% calc(var(--track-height) + 1px) no-repeat;
+    }
+
+    input::-webkit-slider-thumb {
+        box-shadow: none;
+        clip-path: none;
+    }
+
+    input::-moz-range-thumb {
+        box-shadow: none;
+        clip-path: none;
     }
 
     margin-bottom: var(--size-2);
@@ -236,6 +261,16 @@
         opacity: 0.9;
         font-size: var(--font-size-4) !important;
         font-weight: var(--font-weight-1) !important;
+    }
+
+    button:disabled {
+        opacity: 0.75;
+        cursor: not-allowed;
+    }
+
+    #playNextButton:disabled {
+        color: var(--text2);
+        opacity: 0.9;
     }
 
     #playButton {

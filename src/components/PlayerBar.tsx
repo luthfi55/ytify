@@ -74,9 +74,7 @@ export default function PlayerBar() {
               <i class="ri-skip-back-fill"></i>
             </button>
             <PlayButton id="barPlayButton" />
-            <Show when={queueStore.list.length}>
-              <PlayNextButton />
-            </Show>
+            <PlayNextButton />
             <button
               type="button"
               class="bar-repeat"

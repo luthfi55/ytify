@@ -14,7 +14,7 @@ import {
 } from "@stores";
 import { convertSStoHHMMSS } from "@utils";
 import { VOLUME_PRESETS } from "@config";
-import { Accessor, For, onMount, Setter, Show } from "solid-js";
+import { Accessor, For, onMount, Setter, Show, type JSX } from "solid-js";
 
 export default function (_: {
   showLyrics: Accessor<boolean>;
@@ -43,6 +43,19 @@ export default function (_: {
           value={playerStore.currentTime}
           max={playerStore.fullDuration}
           ref={slider}
+          style={{
+            "--range-progress": `${
+              (playerStore.currentTime / (playerStore.fullDuration || 1)) * 100
+            }%`,
+          } as JSX.CSSProperties}
+          oninput={(e) => {
+            const input = e.currentTarget;
+            const duration = Number(input.max) || 1;
+            input.style.setProperty(
+              "--range-progress",
+              `${(Number(input.value) / duration) * 100}%`,
+            );
+          }}
           onchange={(e) => {
             playerStore.audio.currentTime = parseInt(e.target.value);
           }}
@@ -84,9 +97,7 @@ export default function (_: {
             playerStore.audio.currentTime += 15;
           }}
         ></button>
-        <Show when={queueStore.list.length}>
-          <PlayNextButton />
-        </Show>
+        <PlayNextButton />
       </div>
 
       <div class="bottomShelf">
