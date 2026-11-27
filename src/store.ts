@@ -257,6 +257,9 @@ type PlayerStore = {
   isWatching: boolean;
   saveProgress: boolean;
   proxy: string;
+  /** Stream id the audio element is actually holding media for. Position
+   * syncs must not run while it still belongs to a previous stream. */
+  audioStreamId: string;
   lrcSync?: (d: number) => void;
 };
 
@@ -312,6 +315,7 @@ const createPlayerInitialState = (): PlayerStore => ({
   isWatching: Boolean(config.watchMode),
   saveProgress: Boolean(params.get("t")),
   proxy: "",
+  audioStreamId: "",
 });
 
 export const [playerStore, setPlayerStore] = createStore(

@@ -14,6 +14,13 @@ export default function() {
   let selector!: HTMLSelectElement;
   let resumeOnVisible = false;
   let userPaused = false;
+  // True while the video element swaps to another stream. Media events still
+  // fire during the swap, but position syncs must not run: a currentTime
+  // write on a mid-load element becomes its "default playback start
+  // position", which made a freshly switched video resume at the previous
+  // video's time.
+  let switching = false;
+  let lastStreamId = "";
 
   const handleVisibilityChange = () => {
     if (document.visibilityState === "hidden") {
@@ -29,7 +36,10 @@ export default function() {
       !video.paused
     )
       return;
-    video.currentTime = playerStore.audio.currentTime;
+    // Only sync from an audio element that actually holds the current
+    // stream; right after a switch it may still be the previous one.
+    if (playerStore.audioStreamId === playerStore.stream.id)
+      video.currentTime = playerStore.audio.currentTime;
     video.play().catch(() => {});
   };
 
@@ -81,7 +91,13 @@ export default function() {
       })
       .map(f => ([f.resolution || f.quality, f.url]));
 
-    video.currentTime = playerStore.audio.currentTime;
+    // Same-stream re-resolution (quality switch) keeps the position; a new
+    // stream must start clean instead of inheriting the previous time.
+    if (
+      playerStore.stream.id === lastStreamId &&
+      playerStore.audioStreamId === playerStore.stream.id
+    )
+      video.currentTime = playerStore.audio.currentTime;
     setData({
       video: videoStreams,
       captions: data.captions.map(c => ({
@@ -99,14 +115,19 @@ export default function() {
       const nextSrc = proxyHandler(initialStream[1], true);
       selector.value = initialStream[1];
       if (video.src !== nextSrc) {
+        // Open the switching window: the pause/seeked events this swap
+        // triggers must not sync the stale position into the audio element.
+        switching = true;
         video.pause();
         video.src = nextSrc;
       }
     } else {
+      switching = true;
       video.pause();
       video.removeAttribute("src");
       video.load();
     }
+    lastStreamId = playerStore.stream.id;
 
   });
 
@@ -123,16 +144,25 @@ export default function() {
         controls
         poster={generateImageUrl(playerStore.stream.id, 'mq')}
         onplay={() => {
+          if (switching) return;
           userPaused = false;
-          video.currentTime = playerStore.audio.currentTime;
+          // The audio element must hold the current stream's media; right
+          // after a switch it still plays the previous one at the old time.
+          if (
+            playerStore.audioStreamId === playerStore.stream.id &&
+            playerStore.audio.readyState > 0
+          )
+            video.currentTime = playerStore.audio.currentTime;
           playerStore.audio.play();
         }}
         onpause={() => {
+          if (switching) return;
           if (document.visibilityState !== "visible") return;
           userPaused = true;
           if (playerStore.isWatching)
             playerStore.audio.pause();
-          playerStore.audio.currentTime = video.currentTime;
+          if (playerStore.audioStreamId === playerStore.stream.id)
+            playerStore.audio.currentTime = video.currentTime;
         }}
         onended={() => {
           if (!queueStore.list.length) {
@@ -155,15 +185,25 @@ export default function() {
 
         }}
         onloadstart={() => {
-          video.currentTime = playerStore.audio.currentTime;
+          // A quality change (selector path) resumes at the audio position;
+          // a stream switch skips the sync — the new stream starts at 0.
+          if (
+            !switching &&
+            playerStore.audioStreamId === playerStore.stream.id
+          )
+            video.currentTime = playerStore.audio.currentTime;
+          switching = false;
           video.play().catch(() => {});
         }}
         onplaying={() => {
+          switching = false;
           if (playerStore.audio.paused)
             playerStore.audio.play();
         }}
         onseeked={() => {
-          playerStore.audio.currentTime = video.currentTime;
+          if (switching) return;
+          if (playerStore.audioStreamId === playerStore.stream.id)
+            playerStore.audio.currentTime = video.currentTime;
         }}
         onratechange={() => {
           playerStore.audio.playbackRate = video.playbackRate;

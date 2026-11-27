@@ -176,6 +176,10 @@ async function applyAudioStreams(
   const target = prefetchNode || playerStore.audio;
   delete target.dataset.retried;
   target.src = proxyHandler(stream.url, Boolean(prefetchNode));
+  // Mark the audio element's stream generation so position syncs (video
+  // surface, media session) can tell a stale element from the current one.
+  if (!prefetchNode)
+    setPlayerStore("audioStreamId", playerStore.stream.id);
 }
 
 let playerAbortController: AbortController;
@@ -211,6 +215,7 @@ export async function player(id?: string) {
 
         delete playerStore.audio.dataset.retried;
         playerStore.audio.src = cachedUrl;
+        setPlayerStore("audioStreamId", id);
         setPlayerStore({
           playbackState: "playing",
           status: "",

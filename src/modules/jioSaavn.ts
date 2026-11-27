@@ -10,7 +10,7 @@ export default function () {
   const { author, id, title } = stream;
 
   fetch(
-    `https://fast-saavn.vercel.app/api?title=${encodeURIComponent(title)}&artist=${encodeURIComponent(stripTopic(author))}&duration=${encodeURIComponent(stream.duration)}`,
+    `${import.meta.env.VITE_SAAVN_URL ?? "https://fast-saavn.vercel.app"}/api?title=${encodeURIComponent(title)}&artist=${encodeURIComponent(stripTopic(author))}&duration=${encodeURIComponent(stream.duration)}`,
   )
     .then(async (res) => {
       if (!res.ok) {
@@ -40,6 +40,7 @@ export default function () {
 
       delete audio.dataset.retried;
       audio.src = fullDownloadUrl;
+      setPlayerStore("audioStreamId", id);
       if (playerStore.saveProgress) {
         updateParam("s", id);
       }
