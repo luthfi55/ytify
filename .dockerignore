@@ -1,7 +1,8 @@
-.git
 node_modules
 dist
-.env
-.env.*
-*.log
-.bb
+bun.lock*
+package-lock.json
+.git
+.idea
+.kilo
+.wrangler

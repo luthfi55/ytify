@@ -1,0 +1,57 @@
+# SoundDesk (ytify) site block for the shared host Caddy.
+#
+# Hostname: sslip.io wildcard DNS — <prefix>.<dashed IPv4>.sslip.io resolves to
+# that IP with no registration. Caddy obtains a Let's Encrypt certificate
+# automatically (requires public :80/:443).
+#
+# Install: copy this block into /etc/caddy/sites-enabled/ as ytify.caddy
+# (then `sudo vps-caddy-reload`).
+#
+# Routing contract (mirrors netlify.toml on feat/sounddesk-rebrand):
+#   - The client build sets VITE_API="/api", so every API call — including the
+#     bounded media proxy /api/stream?u=… — lives under one prefix.
+#   - handle_path strips the /api prefix before proxying, so the worker sees
+#     /search, /stream, /sync/… exactly like the upstream worker does.
+#   - Share links (/s/:id, /album/:id, …) never collide with the API prefix
+#     and fall through to the PWA.
+#
+# NOTE: when the stream resolver (ytify-fallback, :32002) is enabled, add
+# before the catch-all handle:
+#
+#   @sjson {
+#     path /s/*
+#     header Accept *application/json*
+#   }
+#   handle @sjson {
+#     reverse_proxy 127.0.0.1:32002
+#   }
+#
+# See docs/systems/self-hosting.md for why it is currently disabled.
+
+ytify.161-97-88-73.sslip.io {
+	handle_path /api/* {
+		reverse_proxy 127.0.0.1:32001
+	}
+	# Self-hosted fast-saavn (plain-text resolver for topic-track playback).
+	handle_path /saavn/* {
+		reverse_proxy 127.0.0.1:32002
+	}
+	# Stream resolver: playback fetches /s/:id with Accept: application/json.
+	# Share-link navigation (text/html) never matches and stays with the PWA.
+	@sjson {
+		path /s/*
+		header Accept *application/json*
+	}
+	handle @sjson {
+		reverse_proxy 127.0.0.1:32002
+	}
+	# Same-origin relay to the surviving Invidious instance (ytify-fallback
+	# container: retries transient upstream failures, caches successes, and
+	# sidesteps the instance's broken duplicate CORS headers entirely).
+	handle /instance/* {
+		reverse_proxy 127.0.0.1:32002
+	}
+	handle {
+		reverse_proxy 127.0.0.1:32000
+	}
+}

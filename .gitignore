@@ -7,3 +7,4 @@ dist/
 .kilo/plans/
 .env.local
 .env.*.local
+.env

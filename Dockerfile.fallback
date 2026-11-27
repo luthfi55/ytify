@@ -1,0 +1,13 @@
+# syntax=docker/dockerfile:1
+
+# SoundDesk deploy services (single-file Bun server, zero deps):
+#   /s/:id      stream resolver via RapidAPI yt-api (raw URLs to the browser)
+#   /saavn/api  self-hosted fast-saavn port
+#   /instance/* Invidious relay with retry + cache + same-origin media URLs
+# See deploy/fallback/server.ts for the architecture and verified findings.
+
+FROM oven/bun:slim
+WORKDIR /app
+COPY deploy/fallback/server.ts ./
+EXPOSE 32002
+CMD ["bun", "run", "server.ts"]

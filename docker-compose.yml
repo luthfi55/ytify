@@ -1,24 +1,60 @@
+# ytify self-host: PWA (web) + backend worker (api).
+# Docs: docs/systems/self-hosting.md
+
 services:
-  ytify:
-    build: .
+  ytify-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Same-origin API prefix, mirrors netlify.toml on the rebrand branch.
+        VITE_API: "/api"
+        # Self-hosted fast-saavn resolver (ytify-fallback container).
+        VITE_SAAVN_URL: "https://ytify.161-97-88-73.sslip.io/saavn"
+        # Same-origin relay for the surviving Invidious instance.
+        VITE_INSTANCES: "https://yt.chocolatemoo53.com,https://eu.yt.chocolatemoo53.com,https://ytify.161-97-88-73.sslip.io/instance"
     restart: unless-stopped
     ports:
-      - "80:80"
-      - "443:443"
-    environment:
-      # Your domain (A/AAAA record pointing at this VPS) for automatic HTTPS.
-      # Default ":80" serves plain HTTP over the VPS IP: fine for a smoke test,
-      # but the PWA/service worker only activates over HTTPS.
-      # Tip: put SITE_ADDRESS=audio.example.com in a .env file next to this one.
-      - SITE_ADDRESS=${SITE_ADDRESS:-:80}
-      # Cloudflare Worker backend. Change only if you deploy your own worker
-      # (README "Deployment" step 3).
-      - API_UPSTREAM=${API_UPSTREAM:-https://api.ytify.workers.dev}
+      - "127.0.0.1:32000:8080"
+
+  ytify-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:32001:32001"
     volumes:
-      # Persist TLS certificates and Caddy state across container recreations.
-      - caddy_data:/data
-      - caddy_config:/config
+      - ytify-api-data:/data
+    healthcheck:
+      # "/" answers 404 JSON from the worker itself; any sub-500 response proves workerd is alive.
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:32001/').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  ytify-fallback:
+    build:
+      context: .
+      dockerfile: Dockerfile.fallback
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:32002:32002"
+    environment:
+      # Media chunks flow through the workerd bounded media proxy under /api.
+      MEDIA_PROXY: "/api"
+    # RKEYS (comma-separated RapidAPI yt-api keys) lives in .env — gitignored.
+    env_file:
+      - path: .env
+        required: false
+    healthcheck:
+      # "/" answers 404 from the resolver itself; any sub-500 response proves it is alive.
+      test: ["CMD", "bun", "-e", "await fetch('http://127.0.0.1:32002/').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
 volumes:
-  caddy_data:
-  caddy_config:
+  ytify-api-data:

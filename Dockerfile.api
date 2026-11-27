@@ -1,0 +1,31 @@
+# syntax=docker/dockerfile:1
+
+# ytify api: runs src/backend/worker.ts on workerd via wrangler (local mode,
+# no Cloudflare account needed). Durable Objects (UserSyncDO) use real SQLite,
+# persisted to the /data volume so CloudSync state survives restarts.
+#
+# glibc base is required: workerd does not run on musl/alpine.
+
+FROM node:22-slim
+WORKDIR /app
+
+# CI=true keeps wrangler non-interactive; metrics off.
+ENV CI=true \
+    WRANGLER_SEND_METRICS=false
+
+# workerd requires system root CAs for outbound TLS ("service internet");
+# the slim base image ships without them.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN npm install -g wrangler@4
+
+COPY package.json ./
+RUN npm install --no-audit --no-fund
+
+COPY wrangler.toml ./
+COPY src/backend ./src/backend
+
+EXPOSE 32001
+CMD ["wrangler", "dev", "--local", "--ip", "0.0.0.0", "--port", "32001", "--persist-to", "/data"]

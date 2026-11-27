@@ -2,12 +2,21 @@ import { playerStore, setPlayerStore } from '@stores';
 import { shuffle } from "@utils";
 import { streamCache } from './audioCache';
 
-const instances = shuffle([
-  "https://yt.omada.cafe",
-  "https://invidious.schenkel.eti.br",
-  "https://invidious.kemonomimi.nl",
-  "https://echostreamz.com"
-]);
+// Self-hosting override: route instance traffic through the shared host
+// Caddy relay (same-origin, so broken/duplicate CORS headers on public
+// instances cannot block the browser — echostreamz sends ACAO twice).
+const instances = shuffle(
+  (
+    import.meta.env.VITE_INSTANCES?.split(",") || [
+      "https://yt.omada.cafe",
+      "https://invidious.schenkel.eti.br",
+      "https://invidious.kemonomimi.nl",
+      "https://echostreamz.com",
+    ]
+  )
+    .map((s) => s.trim())
+    .filter(Boolean),
+);
 
 export default async function(
   id: string,
