@@ -301,7 +301,9 @@ export default function App() {
                 <ViewSwitch />
               </div>
             </div>
-            <QueuePanel />
+            <Show when={navStore.active !== "queue"}>
+              <QueuePanel />
+            </Show>
           </div>
           <PlayerBar />
         </Show>

@@ -465,7 +465,7 @@ main.player-hidden ~ .player-overlay {
     main:has(#listSection) .miniplayer,
     body:has(.settingsSection) .miniplayer,
     main:has(.settingsSection) .miniplayer {
-        bottom: calc(var(--size-2) + env(safe-area-inset-bottom, 0px)) !important;
+        bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)) !important;
     }
 
     /* Full-width bottom navigation in portrait mode */
@@ -496,30 +496,6 @@ main.player-hidden ~ .player-overlay {
 
     .right-panel {
         position: relative;
-    }
-
-    /* Position miniplayer above floating navbar in portrait */
-    .right-panel .miniplayer {
-        position: absolute;
-        left: var(--gap);
-        right: var(--gap);
-        width: calc(100vw - var(--gap) * 2);
-        bottom: calc(var(--size-2) + env(safe-area-inset-bottom, 0px));
-        margin: 0;
-        border-radius: var(--roundness);
-        padding: var(--size-2);
-        background: linear-gradient(
-            rgb(from var(--onBg) r g b / 0.65),
-            var(--trueBg)
-        );
-        backdrop-filter: blur(var(--size-px-4));
-        border: var(--border);
-        box-shadow: var(--shadow-2);
-        box-sizing: border-box;
-    }
-
-    .right-panel:has(nav.app-navbar:not([style*="display: none"])) .miniplayer {
-        bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px));
     }
 
     .left-panel,

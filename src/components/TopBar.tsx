@@ -1,5 +1,4 @@
 import { Show } from "solid-js";
-import { BRAND } from "@brand";
 import { navStore, openSubView, searchStore, store, t } from "@stores";
 import CloudSyncIcon from "./CloudSyncIcon";
 import PlayerToggle from "./PlayerToggle";
@@ -11,33 +10,10 @@ function focusSearchInput(attempt = 0) {
     requestAnimationFrame(() => focusSearchInput(attempt + 1));
 }
 
-function activeLabel(): TranslationKeys {
-  switch (navStore.active) {
-    case "queue":
-      return "nav_queue";
-    case "search":
-      return "nav_search";
-    case "library":
-      return "nav_library";
-    case "list":
-      return "nav_list";
-    case "settings":
-      return "nav_settings";
-    default:
-      return "nav_home";
-  }
-}
-
-/** Wide-shell top bar: context, global search launcher and status actions. */
+/** Wide-shell top bar: global search launcher and status actions. */
 export default function TopBar() {
   return (
     <header class="app-top-bar">
-      <div class="topbar-context" aria-label={BRAND.name}>
-        <span>{BRAND.name}</span>
-        <i>/</i>
-        <strong>{t(activeLabel())}</strong>
-      </div>
-
       <button
         type="button"
         class="topbar-search truncate"

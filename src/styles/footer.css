@@ -1,129 +1,80 @@
 /* --- Floating MiniPlayer (Portrait Only) --- */
 .miniplayer {
-    position: relative;
-    width: 100%;
-    flex-shrink: 0;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
     z-index: 20;
     display: flex;
     align-items: center;
-    height: var(--size-9);
-    padding: var(--size-1) var(--size-2);
-    background: linear-gradient(
-        rgb(from var(--onBg) r g b / 0.4),
-        var(--trueBg)
-    );
-    backdrop-filter: blur(var(--size-px-3));
+    box-sizing: border-box;
+    width: 100vw;
+    height: 3.5rem;
+    margin: 0;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 0;
+    background: var(--onBg);
     box-shadow: none;
-    animation: var(--animation-slide-in-up) forwards;
     cursor: pointer;
     overflow: hidden;
-
-    &,
-    * {
-        transition: all 0.4s ease;
-    }
+    animation: var(--animation-slide-in-up) forwards;
 
     img {
-        height: calc(var(--size-8) + var(--size-1));
-        aspect-ratio: 16 / 9;
+        width: 3rem;
+        height: 3rem;
+        aspect-ratio: 1;
         object-fit: cover;
-        border: var(--border);
-        border-radius: calc(var(--roundness) * 0.7);
-        box-shadow: var(--shadow-1);
+        border-radius: calc(var(--roundness) * 0.75);
         pointer-events: none;
-    }
-
-    img.is-music {
-        aspect-ratio: 1;
-    }
-
-    button,
-    i {
-        background: none;
-        border: none;
-        color: var(--text);
-        font-size: var(--size-5);
-        aspect-ratio: 1;
-        padding: 0;
-        margin: 0 var(--size-1);
-        transition: transform 0.4s;
-
-        &:active {
-            transform: scale(0.75);
-        }
-    }
-
-    #playButton {
-        display: flex;
-        align-items: center;
-        font-size: var(--size-7);
-        margin-left: var(--size-2);
-        margin-right: var(--size-2);
-    }
-
-    .ri-heart-line,
-    .ri-heart-fill {
-        font-size: var(--size-6);
+        flex-shrink: 0;
     }
 
     .mediaDetails {
-        width: 100%;
+        flex: 1;
+        width: auto;
+        min-width: 0;
+        margin: 0 0 0 1.5rem;
         overflow: hidden;
         pointer-events: none;
-        margin-left: var(--size-2);
 
         a {
-            font-weight: var(--font-weight-6);
-            font-size: var(--font-size-2);
             display: block;
+            font-size: var(--font-size-2);
+            font-weight: var(--font-weight-6);
+            line-height: 1.25;
         }
 
         a,
         p {
             white-space: nowrap;
-            overflow: clip;
+            overflow: hidden;
             text-overflow: ellipsis;
             color: var(--text);
         }
 
         p {
-            font-size: calc(var(--size-6) / 2);
+            margin: 2px 0 0;
+            font-size: var(--font-size-0);
             font-weight: var(--font-weight-5);
-            opacity: 90%;
+            line-height: 1.25;
+            color: var(--text2);
         }
     }
+}
 
-    progress {
-        position: absolute;
-        z-index: -1;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-color: transparent;
-        appearance: none;
-        border: none;
+/* The approved mobile reference places the compact audio card below
+   navigation, with the card's artwork and metadata as the expand affordance. */
+.right-panel nav.app-navbar {
+    height: 3.5rem;
+    min-height: 3.5rem;
+    padding: 0 0.5rem;
+}
 
-        &::-webkit-progress-bar {
-            background: transparent;
-        }
+.right-panel nav.app-navbar .nav-button {
+    padding: 0;
+}
 
-        &::-moz-progress-bar {
-            background: linear-gradient(
-                transparent,
-                rgb(from var(--accent) r g b / 0.25)
-            );
-            border-bottom: var(--border-size-1) solid var(--accent);
-            transition: all 1s linear;
-        }
-
-        &::-webkit-progress-value {
-            background: linear-gradient(
-                transparent,
-                rgb(from var(--accent) r g b / 0.25)
-            );
-            border-bottom: var(--border-size-1) solid var(--accent);
-            transition: all 1s linear;
-        }
-    }
+.right-panel:has(.miniplayer) nav.app-navbar {
+    bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
 }

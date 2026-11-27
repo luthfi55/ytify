@@ -81,7 +81,7 @@
     width: 100%;
     margin: auto 0;
 
-    button {
+    button:not(.play-button) {
         background: none;
     }
 
@@ -123,6 +123,29 @@
 
         .slider {
             margin-bottom: var(--size-1);
+        }
+    }
+
+    /* Keep every transport control visible on short landscape screens. */
+    @media (orientation: landscape) and (max-height: 500px) {
+        img {
+            width: clamp(96px, 30dvh, 140px);
+        }
+
+        .mediaDetails {
+            margin: var(--size-1) 0;
+        }
+
+        .slider {
+            margin-bottom: 0;
+        }
+
+        .mainShelf #playButton {
+            transform: scale(1.15);
+        }
+
+        .bottomShelf {
+            margin: var(--size-2) 0;
         }
     }
 
@@ -201,11 +224,11 @@
     display: flex;
     justify-content: space-between;
 
-    :first-child {
+    > :first-child {
         animation: var(--animation-slide-in-down) forwards;
     }
 
-    :last-child {
+    > :last-child {
         animation: var(--animation-slide-in-up) forwards;
     }
 

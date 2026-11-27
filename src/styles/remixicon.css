@@ -1,7 +1,7 @@
 /*
 * Auto-generated RemixIcon subset
-* Total icons: 75
-* Generated at: 2026-11-27T05:38:13.770Z
+* Total icons: 73
+* Generated at: 2026-11-27T08:34:21.490Z
 */
 
 @font-face {
@@ -178,14 +178,6 @@
   content: "\efb7";
 }
 
-.ri-pause-circle-fill:before {
-  content: "\efd5";
-}
-
-.ri-play-circle-fill:before {
-  content: "\f008";
-}
-
 .ri-play-large-line:before {
   content: "\f508";
 }
@@ -212,6 +204,10 @@
 
 .ri-refresh-line:before {
   content: "\f064";
+}
+
+.ri-repeat-2-line:before {
+  content: "\f072";
 }
 
 .ri-repeat-fill:before {
@@ -276,10 +272,6 @@
 
 .ri-star-line:before {
   content: "\f18b";
-}
-
-.ri-stop-circle-fill:before {
-  content: "\f19e";
 }
 
 .ri-thumb-up-fill:before {

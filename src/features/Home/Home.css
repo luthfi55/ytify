@@ -15,12 +15,15 @@
   min-width: 0;
 
   .eyebrow {
-    margin-bottom: var(--size-1);
+    margin: 0;
+    padding: var(--size-1) 0 var(--size-2);
     color: var(--accent);
     font-family: var(--font-mono, ui-monospace, monospace);
     font-size: var(--font-size-0);
     font-weight: var(--font-weight-6);
     letter-spacing: var(--font-letterspacing-2);
+    line-height: 1.4;
+    text-align: left;
   }
 
   h1 {
@@ -130,18 +133,9 @@
   }
 
   #homePlayButton {
-    display: grid;
-    place-items: center;
     width: var(--size-9);
-    aspect-ratio: 1;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: var(--accent);
-    color: #fff;
-    font-size: var(--size-8);
+    height: var(--size-9);
     box-shadow: 0 8px 20px rgb(255 45 70 / 0.18);
-    cursor: pointer;
   }
 
   .home-continue-progress {

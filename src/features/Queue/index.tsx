@@ -7,85 +7,104 @@ import {
   setQueueStore,
   totalQueueDuration,
   markQueueEdited,
+  openSubView,
 } from "@stores";
 import List from "./List";
 import Dropdown from "./Dropdown";
-import HeaderNav from "@components/HeaderNav";
-import PlayerToggle from "@components/PlayerToggle";
 
 export default function () {
   let queueSection!: HTMLDivElement;
 
   onMount(() => {
     setNavStore("queue", "ref", queueSection);
-    queueSection.scrollIntoView();
   });
 
-  const scrollToTop = () => {
-    queueSection.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  function shuffleQueue() {
+    setQueueStore("list", (list) => {
+      const shuffled = [...list];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled;
+    });
+    markQueueEdited();
+  }
 
   return (
     <section class="queueSection" ref={queueSection}>
-      <header class="sticky-bar">
-        <HeaderNav
-          title={
-            <p onclick={scrollToTop} style={{ cursor: "pointer" }}>
-              {queueStore.list.length === 0
-                ? t("nav_queue")
-                : totalQueueDuration(queueStore.list)}
-            </p>
-          }
-          extra={
-            <Show when={queueStore.list.length > 0}>
-              <span
-                class="header-nav-badge queue-duration-badge"
-                onclick={scrollToTop}
-                style={{ cursor: "pointer" }}
-              >
-                {totalQueueDuration(queueStore.list)}
-              </span>
+      <div class="queue-page-head">
+        <div class="queue-heading">
+          <h1>{t("nav_queue")}</h1>
+          <p>
+            {t("list_streams_count", queueStore.list.length.toString())}
+            <Show when={queueStore.list.length}>
+              {" · "}
+              {totalQueueDuration(queueStore.list)}
             </Show>
-          }
-        />
-        <div class="right-group">
-          <PlayerToggle />
-          <i
-            class="ri-shuffle-line"
-            aria-label={t("queue_shuffle")}
-            onclick={() => {
-              setQueueStore("list", (list) => {
-                const shuffled = [...list];
-                for (let i = shuffled.length - 1; i > 0; i--) {
-                  const j = Math.floor(Math.random() * (i + 1));
-                  [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-                }
-                return shuffled;
-              });
-              markQueueEdited();
-            }}
-          ></i>
+          </p>
+        </div>
 
-          <i
-            class="ri-indeterminate-circle-line"
-            classList={{
-              on: queueStore.removeMode,
-            }}
+        <div class="queue-head-actions">
+          <button
+            type="button"
+            class="queue-action"
+            aria-label={t("queue_shuffle")}
+            disabled={!queueStore.list.length}
+            onclick={shuffleQueue}
+          >
+            <i class="ri-shuffle-line"></i>
+            <span>{t("queue_shuffle")}</span>
+          </button>
+          <button
+            type="button"
+            class="queue-action"
+            classList={{ on: queueStore.removeMode }}
             aria-label={t("queue_remove_mode")}
+            disabled={!queueStore.list.length}
             onclick={() => {
               setQueueStore("removeMode", !queueStore.removeMode);
             }}
-          ></i>
+          >
+            <i class="ri-indeterminate-circle-line"></i>
+            <span>{t("queue_remove_mode")}</span>
+          </button>
+          <Dropdown />
         </div>
-
-        <Dropdown />
-      </header>
+      </div>
 
       <Show
         when={!queueStore.isLoading}
-        fallback={<i class="ri-loader-3-line loading-spinner"></i>}
+        fallback={
+          <div class="queue-loading" role="status" aria-label={t("loading")}>
+            <div class="queue-skeleton-row"><i></i><span></span><small></small></div>
+            <div class="queue-skeleton-row"><i></i><span></span><small></small></div>
+            <div class="queue-skeleton-row"><i></i><span></span><small></small></div>
+            <div class="queue-skeleton-row"><i></i><span></span><small></small></div>
+          </div>
+        }
       >
-        <List />
+        <Show
+          when={queueStore.list.length}
+          fallback={
+            <div class="queue-empty-card">
+              <div class="queue-empty-icon" aria-hidden="true">
+                <i class="ri-order-play-line"></i>
+              </div>
+              <h2>{t("queue_empty")}</h2>
+              <p>{t("home_empty_body")}</p>
+              <button
+                type="button"
+                class="queue-empty-cta"
+                onclick={() => openSubView("search")}
+              >
+                {t("home_empty_cta")}
+              </button>
+            </div>
+          }
+        >
+          <List />
+        </Show>
       </Show>
     </section>
   );

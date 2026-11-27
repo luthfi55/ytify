@@ -101,7 +101,38 @@ i {
     position: relative;
 }
 
-/* Play controls carry the accent color in every theming scheme */
-#playButton {
-    color: var(--accent);
+/* One shared circle and one glyph box for every play/pause control. */
+.play-button {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    width: var(--size-8);
+    height: var(--size-8);
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    line-height: 1;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.play-button-icon {
+    display: block;
+    width: 42%;
+    height: 42%;
+    margin: 0;
+    transform-origin: center;
+}
+
+.play-button-icon.is-loading {
+    animation: spinner 1s cubic-bezier(0.645, 0.045, 0.355, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .play-button-icon.is-loading {
+        animation: none;
+    }
 }

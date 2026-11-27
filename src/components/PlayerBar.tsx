@@ -1,16 +1,19 @@
-import { Show, lazy } from "solid-js";
+import { Show, lazy, type JSX } from "solid-js";
 import { config } from "@config";
 import {
+  markQueueEdited,
   navStore,
   playPrev,
   playerStore,
   queueStore,
   setNavStore,
+  setQueueStore,
+  setPlayerStore,
   setVolume,
   t,
   toggleMute,
 } from "@stores";
-import { convertSStoHHMMSS } from "@utils";
+import { convertSStoHHMMSS, shuffle } from "@utils";
 import {
   LikeButton,
   MediaDetails,
@@ -40,10 +43,6 @@ export default function PlayerBar() {
           }
         }}
       >
-        <progress
-          value={(playerStore.currentTime / playerStore.fullDuration) || 0}
-        ></progress>
-
         <div class="bar-track">
           <Show when={config.loadImage}>
             <MediaArtwork />
@@ -56,6 +55,18 @@ export default function PlayerBar() {
           <div class="bar-controls">
             <button
               type="button"
+              class="bar-shuffle"
+              aria-label={t("queue_shuffle")}
+              disabled={!queueStore.list.length}
+              onclick={() => {
+                setQueueStore("list", (list) => shuffle([...list]));
+                markQueueEdited();
+              }}
+            >
+              <i class="ri-shuffle-line"></i>
+            </button>
+            <button
+              type="button"
               class="bar-previous"
               aria-label={t("player_play_previous")}
               onclick={() => playPrev()}
@@ -66,9 +77,41 @@ export default function PlayerBar() {
             <Show when={queueStore.list.length}>
               <PlayNextButton />
             </Show>
+            <button
+              type="button"
+              class="bar-repeat"
+              classList={{ on: playerStore.loop }}
+              aria-label={t("player_loop")}
+              onclick={() => {
+                const loop = !playerStore.loop;
+                playerStore.audio.loop = loop;
+                setPlayerStore("loop", loop);
+              }}
+            >
+              <i class="ri-repeat-2-line"></i>
+            </button>
           </div>
-          <div class="bar-time">
+          <div class="bar-seek">
             <span>{convertSStoHHMMSS(playerStore.currentTime)}</span>
+            <input
+              type="range"
+              min="0"
+              max={playerStore.fullDuration || 0}
+              step="1"
+              value={playerStore.currentTime}
+              style={{
+                "--range-progress": `${
+                  (playerStore.currentTime / (playerStore.fullDuration || 1)) *
+                  100
+                }%`,
+              } as JSX.CSSProperties}
+              aria-label={`${t("player_seek_backward")} / ${t("player_seek_forward")}`}
+              oninput={(e) => {
+                const currentTime = Number(e.currentTarget.value);
+                playerStore.audio.currentTime = currentTime;
+                setPlayerStore("currentTime", currentTime);
+              }}
+            />
             <span>{convertSStoHHMMSS(playerStore.fullDuration)}</span>
           </div>
         </div>
@@ -96,6 +139,9 @@ export default function PlayerBar() {
             max="1"
             step="0.01"
             value={playerStore.volume}
+            style={{
+              "--range-progress": `${playerStore.volume * 100}%`,
+            } as JSX.CSSProperties}
             aria-label={t("guide_shortcut_volume_up")}
             oninput={(e) => setVolume(Number(e.currentTarget.value))}
           />
