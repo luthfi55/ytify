@@ -1,6 +1,6 @@
 export const BRAND = {
   name: "SoundDesk",
-  tagline: "Focus-friendly audio workspace",
+  tagline: "Audio workspace",
   description: "A lean, distraction-free audio workspace for deep work.",
   domain: "",
   repo: "https://github.com/luthfi55/ytify",

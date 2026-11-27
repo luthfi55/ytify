@@ -16,13 +16,7 @@ import { player } from "@modules/playback";
 import { cssVar, themer } from "@modules/theme";
 import { checkSponsorBlock, clearSponsorSegments } from "@modules/sponsorBlock";
 
-const nl =
-  typeof navigator !== "undefined" && navigator.language
-    ? navigator.language.slice(0, 2)
-    : "en";
-const hasLocales = typeof Locales !== "undefined";
-const initLocale =
-  config.language || (hasLocales && Locales.includes(nl) ? nl : "en");
+const initLocale = config.language || "en";
 
 const storeInit: {
   useSaavn: boolean;

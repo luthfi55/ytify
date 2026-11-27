@@ -84,7 +84,7 @@ export default function App() {
 
     let scrollTimeout: number;
     const checkScrollCompletion = () => {
-      if (!mql.matches || !mainRef) return;
+      if (!mql.matches || !mainRef || mainRef.classList.contains("shell")) return;
       const scrollLeft = mainRef.scrollLeft;
       const maxScroll = mainRef.scrollWidth - mainRef.clientWidth;
 
@@ -208,10 +208,10 @@ export default function App() {
 
     if (params.has("s")) {
       setNavStore("player", "state", true);
-      leftPanelRef?.scrollIntoView({ behavior: "instant" });
+      if (!useShell()) leftPanelRef?.scrollIntoView({ behavior: "instant" });
     } else {
       setNavStore("player", "state", false);
-      rightPanelRef?.scrollIntoView({ behavior: "instant" });
+      if (!useShell()) rightPanelRef?.scrollIntoView({ behavior: "instant" });
     }
 
     setStore("syncState", "synced");

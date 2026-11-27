@@ -9,9 +9,8 @@ import {
   Show,
 } from "solid-js";
 import "./Home.css";
-import HeaderNav from "@components/HeaderNav";
+import { BRAND } from "@brand";
 import StreamItem from "@components/StreamItem";
-import About from "../Search/About";
 import { config } from "@config";
 import { getCollection, getCollectionItems } from "@modules/library";
 import { MediaDetails, PlayButton } from "@components/MediaPartials";
@@ -198,40 +197,39 @@ export default function () {
 
   return (
     <section class="homeSection" ref={homeSection}>
-      <header class="sticky-bar">
-        <HeaderNav
-          title={<p>{t("home_title")}</p>}
-          extra={
-            <>
-              <button
-                class="home-refresh"
-                aria-label={t("home_refresh")}
-                onclick={() => void refresh()}
-                disabled={refreshing()}
-              >
-                <i
-                  class={
-                    refreshing()
-                      ? "ri-loader-3-line loading-spinner"
-                      : "ri-refresh-line"
-                  }
-                ></i>
-              </button>
-              <button
-                class="home-refresh"
-                aria-label={t("nav_settings")}
-                onclick={() => openSubView("settings")}
-              >
-                <i class="ri-settings-line"></i>
-              </button>
-            </>
-          }
-        />
-      </header>
-
-      <div class="home-hero">
-        <h2>{t(greetingKey())}</h2>
-        <p>{t("home_subtitle")}</p>
+      <div class="home-overview-head">
+        <div class="home-heading">
+          <div class="eyebrow">
+            {BRAND.name} / {t("nav_home")}
+          </div>
+          <h1>{t(greetingKey())}</h1>
+          <p>{t("home_subtitle")}</p>
+        </div>
+        <div class="home-head-actions">
+          <button
+            type="button"
+            class="home-refresh"
+            aria-label={t("home_refresh")}
+            onclick={() => void refresh()}
+            disabled={refreshing()}
+          >
+            <i
+              class={
+                refreshing()
+                  ? "ri-loader-3-line loading-spinner"
+                  : "ri-refresh-line"
+              }
+            ></i>
+          </button>
+          <button
+            type="button"
+            class="home-refresh"
+            aria-label={t("nav_settings")}
+            onclick={() => openSubView("settings")}
+          >
+            <i class="ri-settings-line"></i>
+          </button>
+        </div>
       </div>
 
       <Show when={playerStore.stream.id}>
@@ -241,7 +239,7 @@ export default function () {
           </Show>
           <div class="home-continue-details">
             <p class="home-continue-label">{t("home_continue")}</p>
-        <MediaDetails idPrefix="continue" />
+            <MediaDetails idPrefix="continue" />
           </div>
           <PlayButton id="homePlayButton" />
           <progress
@@ -252,14 +250,20 @@ export default function () {
       </Show>
 
       <Show when={state() === "loading"}>
-        <div class="home-loading">
-          <i class="ri-loader-3-line loading-spinner"></i>
-          <p>{t("home_loading")}</p>
+        <div class="home-section-head">
+          <h2>{t("home_title")}</h2>
+        </div>
+        <div class="home-skeleton-grid" aria-label={t("home_loading")}>
+          <div class="home-skeleton-card"><i></i><span></span><small></small></div>
+          <div class="home-skeleton-card"><i></i><span></span><small></small></div>
+          <div class="home-skeleton-card"><i></i><span></span><small></small></div>
         </div>
       </Show>
 
       <Show when={state() === "ready"}>
-        <h3 class="home-section-label">{t("home_title")}</h3>
+        <div class="home-section-head">
+          <h2>{t("home_title")}</h2>
+        </div>
         <div class="home-feed">
           <For each={visibleItems()}>
             {(item) => (
@@ -273,6 +277,7 @@ export default function () {
         </div>
         <Show when={hasMore()}>
           <button
+            type="button"
             class="home-more"
             onclick={() => void handleLoadMore()}
             disabled={loadingMore()}
@@ -283,7 +288,9 @@ export default function () {
       </Show>
 
       <Show when={recentItems().length}>
-        <h3 class="home-section-label">{t("library_history")}</h3>
+        <div class="home-section-head">
+          <h2>{t("library_history")}</h2>
+        </div>
         <div class="home-recent">
           <For each={recentItems()}>
             {(item) => <StreamItem {...item} />}
@@ -292,31 +299,45 @@ export default function () {
       </Show>
 
       <Show when={state() === "empty" || state() === "off"}>
-        <About />
-        <div class="home-empty">
-          <Show when={state() === "off"}>
-            <p>{t("home_history_off")}</p>
+        <div class="home-empty-card">
+          <div class="home-empty-icon" aria-hidden="true">
+            <i class="ri-search-2-line"></i>
+          </div>
+          <h2>{t("home_empty_title")}</h2>
+          <p>
+            {state() === "off"
+              ? t("home_history_off")
+              : t("home_empty_body")}
+          </p>
+          <div class="home-empty-actions">
             <button
-              class="home-cta"
-              onclick={() => openSubView("settings")}
+              type="button"
+              class="home-cta home-cta-primary"
+              onclick={() => openSubView("search")}
             >
-              {t("home_settings_link")}
+              {t("home_empty_cta")}
             </button>
-          </Show>
-          <Show when={state() === "empty"}>
-            <p>{t("home_empty_title")}</p>
-            <p class="home-empty-body">{t("home_empty_body")}</p>
-          </Show>
-          <button class="home-cta" onclick={() => openSubView("search")}>
-            {t("home_empty_cta")}
-          </button>
+            <Show when={state() === "off"}>
+              <button
+                type="button"
+                class="home-cta"
+                onclick={() => openSubView("settings")}
+              >
+                {t("home_settings_link")}
+              </button>
+            </Show>
+          </div>
         </div>
       </Show>
 
       <Show when={state() === "error"}>
-        <div class="home-error">
+        <div class="home-error-card">
           <p>{t("home_error")}</p>
-          <button class="home-cta" onclick={() => void refresh()}>
+          <button
+            type="button"
+            class="home-cta"
+            onclick={() => void refresh()}
+          >
             {t("home_retry")}
           </button>
         </div>

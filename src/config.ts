@@ -60,7 +60,7 @@ const defaultLibrarySections: LibrarySections = {
 };
 
 export let config = {
-  language: "",
+  language: "en",
   shareAction: "play" as "play" | "watch",
   quality: "medium" as "low" | "medium" | "high" | "worst",
   stableVolume: false,

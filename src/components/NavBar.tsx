@@ -5,10 +5,11 @@ import { fetchCollection } from "@modules/library";
 export default function NavBar() {
   return (
     <nav class="app-navbar">
-      <i
-        aria-label={t("nav_home")}
-        class={"ri-home-5-" + (navStore.active === "home" ? "fill" : "line")}
+      <button
+        type="button"
+        class="nav-button"
         classList={{ on: navStore.active === "home" }}
+        aria-label={t("nav_home")}
         onclick={() => {
           if (navStore.active === "home") {
             navStore.home.ref?.scrollIntoView({ behavior: "smooth" });
@@ -16,12 +17,16 @@ export default function NavBar() {
             openSubView("home");
           }
         }}
-      ></i>
+      >
+        <i class={"ri-home-5-" + (navStore.active === "home" ? "fill" : "line")}></i>
+        <span>{t("nav_home")}</span>
+      </button>
 
-      <i
-        aria-label={t("nav_queue")}
-        class="ri-order-play-fill"
+      <button
+        type="button"
+        class="nav-button"
         classList={{ on: navStore.active === "queue" }}
+        aria-label={t("nav_queue")}
         onclick={() => {
           if (navStore.active === "queue") {
             navStore.queue.ref?.scrollIntoView({ behavior: "smooth" });
@@ -29,14 +34,16 @@ export default function NavBar() {
             openSubView("queue");
           }
         }}
-      ></i>
+      >
+        <i class="ri-order-play-fill"></i>
+        <span>{t("nav_queue")}</span>
+      </button>
 
-      <i
-        aria-label={t("nav_search")}
-        class={
-          "ri-search-2-" + (navStore.active === "search" ? "fill" : "line")
-        }
+      <button
+        type="button"
+        class="nav-button"
         classList={{ on: navStore.active === "search" }}
+        aria-label={t("nav_search")}
         onclick={() => {
           if (navStore.active === "search") {
             navStore.search.ref?.scrollIntoView({ behavior: "smooth" });
@@ -44,15 +51,20 @@ export default function NavBar() {
             openSubView("search");
           }
         }}
-      ></i>
+      >
+        <i
+          class={
+            "ri-search-2-" + (navStore.active === "search" ? "fill" : "line")
+          }
+        ></i>
+        <span>{t("nav_search")}</span>
+      </button>
 
-      <i
-        aria-label={t("nav_library")}
-        class={
-          "ri-archive-stack-" +
-          (navStore.active === "library" ? "fill" : "line")
-        }
+      <button
+        type="button"
+        class="nav-button"
         classList={{ on: navStore.active === "library" }}
+        aria-label={t("nav_library")}
         onclick={() => {
           if (navStore.active === "library") {
             navStore.library.ref?.scrollIntoView({ behavior: "smooth" });
@@ -60,12 +72,21 @@ export default function NavBar() {
             openSubView("library");
           }
         }}
-      ></i>
+      >
+        <i
+          class={
+            "ri-archive-stack-" +
+            (navStore.active === "library" ? "fill" : "line")
+          }
+        ></i>
+        <span>{t("nav_library")}</span>
+      </button>
 
-      <i
-        aria-label={t("nav_list")}
-        class="ri-play-list-2-fill nav-list-btn"
+      <button
+        type="button"
+        class="nav-button nav-list-btn"
         classList={{ on: navStore.active === "list" }}
+        aria-label={t("nav_list")}
         onclick={() => {
           if (navStore.active === "list") {
             navStore.list.ref?.scrollIntoView({ behavior: "smooth" });
@@ -77,7 +98,10 @@ export default function NavBar() {
             openSubView("list");
           }
         }}
-      ></i>
+      >
+        <i class="ri-play-list-2-fill"></i>
+        <span>{t("nav_list")}</span>
+      </button>
     </nav>
   );
 }

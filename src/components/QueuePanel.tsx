@@ -1,4 +1,5 @@
-import { For, Show } from "solid-js";
+import { For, Show, lazy } from "solid-js";
+import { config } from "@config";
 import {
   playerStore,
   queueStore,
@@ -6,11 +7,13 @@ import {
   totalQueueDuration,
 } from "@stores";
 import StreamItem from "./StreamItem";
+import { MediaDetails, PlayButton } from "./MediaPartials";
 
-/**
- * Persistent queue side panel of the wide shell. Compact mirror of the
- * Queue view: click a row to play it, drag/remove via the Queue view.
- */
+const MediaArtwork = lazy(
+  () => import("@components/MediaPartials/MediaArtwork"),
+);
+
+/** Persistent queue side panel of the wide shell. */
 export default function QueuePanel() {
   return (
     <aside class="app-queue-panel" aria-label={t("nav_queue")}>
@@ -22,11 +25,26 @@ export default function QueuePanel() {
           </span>
         </Show>
       </header>
+
+      <Show when={playerStore.stream.id}>
+        <div class="queue-now">
+          <div class="queue-now-label">{t("queue_now_playing")}</div>
+          <div class="queue-now-item">
+            <Show when={config.loadImage}>
+              <MediaArtwork />
+            </Show>
+            <MediaDetails idPrefix="queue" />
+            <PlayButton id="queuePlayButton" />
+          </div>
+        </div>
+      </Show>
+
+      <div class="queue-upnext-label">{t("nav_queue")}</div>
       <div class="queue-panel-list">
         <Show
           when={queueStore.list.length}
           fallback={
-            <div>
+            <div class="queue-empty">
               <p class="fallback">{t("queue_empty")}</p>
             </div>
           }

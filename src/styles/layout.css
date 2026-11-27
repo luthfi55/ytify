@@ -261,23 +261,37 @@ nav.app-navbar {
     z-index: 15;
     padding: var(--size-1) 0;
     transition: background-color 0.4s ease;
+}
+
+.nav-button {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    min-width: var(--size-9);
+    padding: var(--size-1) var(--size-2);
+    border: 0;
+    border-radius: var(--roundness);
+    background: transparent;
+    color: var(--text2);
+    font-size: var(--font-size-0);
+    cursor: pointer;
 
     i {
         position: relative;
-        font-size: var(--font-size-3);
-        padding: var(--size-1) var(--size-4);
-        border-radius: var(--roundness);
-        cursor: pointer;
-        opacity: 0.6;
+        font-size: var(--font-size-4);
+        opacity: 0.65;
         transition: opacity 0.2s ease;
+    }
 
-        &:hover {
-            opacity: 0.85;
-        }
+    &:hover i {
+        opacity: 1;
+    }
 
-        &.on {
+    &.on {
+        color: var(--accent);
+
+        i {
             opacity: 1;
-            color: var(--accent);
         }
     }
 }
@@ -454,28 +468,30 @@ main.player-hidden ~ .player-overlay {
         bottom: calc(var(--size-2) + env(safe-area-inset-bottom, 0px)) !important;
     }
 
-    /* Centred pill-like navigation bar in portrait mode (floating over content) */
+    /* Full-width bottom navigation in portrait mode */
     nav.app-navbar {
         position: absolute;
-        left: 50%;
-        bottom: calc(var(--size-2) + env(safe-area-inset-bottom, 0px));
-        transform: translateX(-50%);
-        justify-content: center;
-        gap: var(--size-1);
-        width: fit-content;
-        max-width: calc(100vw - var(--gap) * 2);
-        padding: var(--size-1) var(--size-2);
-        border-radius: 9999px;
-        background-color: rgb(from var(--onBg) r g b / 0.65);
+        left: 0;
+        right: 0;
+        bottom: 0;
+        justify-content: space-around;
+        gap: 0;
+        width: 100%;
+        max-width: none;
+        min-height: 4.25rem;
+        padding: var(--size-1) var(--size-2)
+            calc(var(--size-1) + env(safe-area-inset-bottom, 0px));
+        border: 0;
+        border-top: var(--border);
+        border-radius: 0;
+        background-color: rgb(from var(--onBg) r g b / 0.92);
         backdrop-filter: blur(var(--size-px-4));
-        border: var(--border);
-        box-shadow: var(--shadow-2);
+        box-shadow: 0 -8px 24px rgb(0 0 0 / 0.16);
         transition: background-color 0.4s ease;
     }
 
-    nav.app-navbar i {
-        padding: var(--size-2) var(--size-3);
-        font-size: var(--font-size-3);
+    nav.app-navbar .nav-button {
+        min-width: 4rem;
     }
 
     .right-panel {
@@ -503,7 +519,7 @@ main.player-hidden ~ .player-overlay {
     }
 
     .right-panel:has(nav.app-navbar:not([style*="display: none"])) .miniplayer {
-        bottom: calc(var(--size-2) + env(safe-area-inset-bottom, 0px) + var(--size-9) + var(--size-2));
+        bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px));
     }
 
     .left-panel,

@@ -1,7 +1,6 @@
 import { Show } from "solid-js";
 import { BRAND } from "@brand";
-import { navStore, openSubView, searchStore, t } from "@stores";
-import { handleNavClick } from "./HeaderNav";
+import { navStore, openSubView, searchStore, store, t } from "@stores";
 import CloudSyncIcon from "./CloudSyncIcon";
 import PlayerToggle from "./PlayerToggle";
 
@@ -12,24 +11,35 @@ function focusSearchInput(attempt = 0) {
     requestAnimationFrame(() => focusSearchInput(attempt + 1));
 }
 
-/**
- * Wide shell top bar: brand, global search launcher and status actions.
- * The launcher routes to the Search view and focuses its input, keeping a
- * single real search surface (suggestions, filters, link capture).
- */
+function activeLabel(): TranslationKeys {
+  switch (navStore.active) {
+    case "queue":
+      return "nav_queue";
+    case "search":
+      return "nav_search";
+    case "library":
+      return "nav_library";
+    case "list":
+      return "nav_list";
+    case "settings":
+      return "nav_settings";
+    default:
+      return "nav_home";
+  }
+}
+
+/** Wide-shell top bar: context, global search launcher and status actions. */
 export default function TopBar() {
   return (
     <header class="app-top-bar">
-      <button
-        class="topbar-brand"
-        aria-label={BRAND.name}
-        onclick={() => handleNavClick("home")}
-      >
-        <b>{BRAND.name}</b>
-        <small>{BRAND.tagline}</small>
-      </button>
+      <div class="topbar-context" aria-label={BRAND.name}>
+        <span>{BRAND.name}</span>
+        <i>/</i>
+        <strong>{t(activeLabel())}</strong>
+      </div>
 
       <button
+        type="button"
         class="topbar-search truncate"
         aria-label={t("nav_search")}
         onclick={() => {
@@ -43,9 +53,11 @@ export default function TopBar() {
             {searchStore.query}
           </Show>
         </span>
+        <kbd>/</kbd>
       </button>
 
       <div class="topbar-actions">
+        <span class="topbar-locale">{store.locale.toUpperCase()}</span>
         <CloudSyncIcon id="syncNowTop" />
         <PlayerToggle />
         <Show when={navStore.active !== "settings"}>
