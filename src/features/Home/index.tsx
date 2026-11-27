@@ -3,6 +3,7 @@ import {
   createMemo,
   createSignal,
   For,
+  lazy,
   on,
   onMount,
   Show,
@@ -12,7 +13,8 @@ import HeaderNav from "@components/HeaderNav";
 import StreamItem from "@components/StreamItem";
 import About from "../Search/About";
 import { config } from "@config";
-import { getCollection } from "@modules/library";
+import { getCollection, getCollectionItems } from "@modules/library";
+import { MediaDetails, PlayButton } from "@components/MediaPartials";
 import {
   getHomeFeed,
   isHomeFeedFresh,
@@ -30,14 +32,28 @@ import {
 } from "@modules/homeFeedback";
 import {
   openSubView,
+  playerStore,
   queueStore,
   setNavStore,
   setQueueStore,
   setStore,
+  store,
   t,
 } from "@stores";
 
 type HomeState = "loading" | "ready" | "empty" | "off" | "error";
+
+/** Time-of-day greeting shown in the overview hero. */
+function greetingKey(): TranslationKeys {
+  const hour = new Date().getHours();
+  if (hour < 12) return "home_greeting_morning";
+  if (hour < 18) return "home_greeting_afternoon";
+  return "home_greeting_evening";
+}
+
+const MediaArtwork = lazy(
+  () => import("@components/MediaPartials/MediaArtwork"),
+);
 
 export default function () {
   let homeSection!: HTMLElement;
@@ -128,6 +144,12 @@ export default function () {
     return filterFeedback(pool()).slice(0, visible());
   });
 
+  /* Latest plays from the on-device history collection */
+  const recentItems = createMemo(() => {
+    store.libraryUpdated;
+    return getCollectionItems("history").slice(0, 8);
+  });
+
   const hasMore = createMemo(
     () =>
       visible() < pool().length ||
@@ -178,12 +200,7 @@ export default function () {
     <section class="homeSection" ref={homeSection}>
       <header class="sticky-bar">
         <HeaderNav
-          title={
-            <div class="home-title">
-              <p>{t("home_title")}</p>
-              <small>{t("home_subtitle")}</small>
-            </div>
-          }
+          title={<p>{t("home_title")}</p>}
           extra={
             <>
               <button
@@ -212,6 +229,28 @@ export default function () {
         />
       </header>
 
+      <div class="home-hero">
+        <h2>{t(greetingKey())}</h2>
+        <p>{t("home_subtitle")}</p>
+      </div>
+
+      <Show when={playerStore.stream.id}>
+        <div class="home-continue">
+          <Show when={config.loadImage}>
+            <MediaArtwork />
+          </Show>
+          <div class="home-continue-details">
+            <p class="home-continue-label">{t("home_continue")}</p>
+        <MediaDetails idPrefix="continue" />
+          </div>
+          <PlayButton id="homePlayButton" />
+          <progress
+            class="home-continue-progress"
+            value={(playerStore.currentTime / playerStore.fullDuration) || 0}
+          ></progress>
+        </div>
+      </Show>
+
       <Show when={state() === "loading"}>
         <div class="home-loading">
           <i class="ri-loader-3-line loading-spinner"></i>
@@ -220,6 +259,7 @@ export default function () {
       </Show>
 
       <Show when={state() === "ready"}>
+        <h3 class="home-section-label">{t("home_title")}</h3>
         <div class="home-feed">
           <For each={visibleItems()}>
             {(item) => (
@@ -240,6 +280,15 @@ export default function () {
             {loadingMore() ? t("home_loading") : t("home_load_more")}
           </button>
         </Show>
+      </Show>
+
+      <Show when={recentItems().length}>
+        <h3 class="home-section-label">{t("library_history")}</h3>
+        <div class="home-recent">
+          <For each={recentItems()}>
+            {(item) => <StreamItem {...item} />}
+          </For>
+        </div>
       </Show>
 
       <Show when={state() === "empty" || state() === "off"}>

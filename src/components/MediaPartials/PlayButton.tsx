@@ -1,6 +1,6 @@
 import { playerStore, t } from "@stores";
 
-export default function() {
+export default function(props: { id?: string }) {
 
   const icons = {
     playing: 'ri-pause-circle-fill',
@@ -12,7 +12,7 @@ export default function() {
   return (
     <button
       class={icons[playerStore.playbackState]}
-      id="playButton"
+      id={props.id ?? "playButton"}
       onclick={() => {
         const { stream, playbackState, audio } = playerStore;
         if (

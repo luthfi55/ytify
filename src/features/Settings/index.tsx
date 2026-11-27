@@ -248,16 +248,18 @@ export default function () {
           label="settings_theming_scheme"
           id="themeSelector"
           onchange={(e) => {
+            const val = e.target.value as "auto" | "light" | "dark" | "slate";
+            setConfig("theme", val);
             themer();
-            setConfig("theme", e.target.value as "auto" | "light" | "dark");
           }}
           value={config.theme}
         >
-          <option value="auto" selected>
+          <option value="auto">
             {t("settings_theming_scheme_system")}
           </option>
           <option value="light">{t("settings_theming_scheme_light")}</option>
           <option value="dark">{t("settings_theming_scheme_dark")}</option>
+          <option value="slate">{t("settings_theming_scheme_slate")}</option>
         </Selector>
 
         <span

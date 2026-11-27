@@ -1,6 +1,7 @@
 @import "open-props/normalize.min.css";
 @import "patterns.css";
 @import "layout.css";
+@import "shell.css";
 @import "footer.css";
 @import "remixicon.css";
 @import "tooltips.css";
@@ -46,10 +47,25 @@
     --panelRatioLeft: 2;
     --panelRatioRight: 5;
     --trueBg: var(--bg);
+    /* Accent used by play controls, progress and active states.
+       Dynamic modes derive it from the current artwork; slate pins it red. */
+    --accent: oklch(from var(--source) 70% calc(c * var(--chroma)) h);
     --font:
         ui-rounded, Segoe UI, source-sans-pro, Inter, Noto Sans, Oxygen,
         Calibri, Cantarell, Ubuntu, Roboto, system-ui, Open Sans,
         Helvetica Neue, sans-serif;
+}
+
+/* Stealth Slate: fixed charcoal workspace palette.
+   Surfaces and chrome are pinned; the red accent drives play/progress/active states. */
+[data-theme="slate"] {
+    --accent: #ff2d46;
+    --onBg: #15181d;
+    --onBg2: #20242b;
+    --scheme: #23272e;
+    --text2: #9aa3ad;
+    --borderColor: #272e35;
+    --blurMix: rgb(21 24 29 / 0.55);
 }
 
 html {
@@ -83,4 +99,9 @@ a {
 i {
     cursor: pointer;
     position: relative;
+}
+
+/* Play controls carry the accent color in every theming scheme */
+#playButton {
+    color: var(--accent);
 }

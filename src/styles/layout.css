@@ -205,7 +205,7 @@ section > header {
         left: 0;
         right: 0;
         height: 2px;
-        background-color: var(--scheme);
+        background-color: var(--accent);
         border-radius: var(--size-1);
     }
 }
@@ -277,6 +277,7 @@ nav.app-navbar {
 
         &.on {
             opacity: 1;
+            color: var(--accent);
         }
     }
 }
@@ -293,50 +294,43 @@ main {
     width: 100vw;
 }
 
-@media (orientation: landscape) {
-    main {
-        flex-direction: row;
-        overflow: hidden;
-    }
-
-    nav.app-navbar {
-        display: none !important;
-    }
+/* --- Wide Shell (top bar + sidebar + view + queue panel + player bar) --- */
+main.shell {
+    flex-direction: column;
+    overflow: hidden;
+    scroll-snap-type: none;
 
     .header-title {
-        display: none !important;
-    }
-
-    .header-nav {
         display: flex;
     }
 
-    /* Only in landscape, align queue duration text to right */
+    .header-nav {
+        display: flex !important;
+    }
+
+    /* Text tabs move to the sidebar rail; keep the list pill and extras */
+    .header-nav > .header-nav-item:not(.header-nav-list) {
+        display: none;
+    }
+
+    /* Only in the shell, align queue duration text to right */
     .queueSection .header-nav-extra,
     .header-nav-extra:has(.queue-duration-badge) {
         margin-left: auto;
         margin-right: var(--size-3);
     }
 
-    .left-panel {
-        flex: var(--panelRatioLeft, 2);
-        height: 100%;
-        overflow-y: auto;
-        position: relative;
-        display: flex;
-        flex-direction: column;
-    }
-
-    main.player-hidden .left-panel {
-        display: none;
-    }
-
-    main.player-hidden .right-panel {
+    .shell-body {
         flex: 1;
+        display: flex;
+        min-height: 0;
     }
 
     .right-panel {
-        flex: var(--panelRatioRight, 5);
+        flex: 1;
+        width: auto;
+        min-width: 0;
+        max-width: none;
         height: 100%;
         position: relative;
         display: flex;
@@ -352,7 +346,6 @@ main {
         min-height: 0;
     }
 
-    .left-panel section,
     .right-panel-content section {
         min-width: unset;
         width: 100%;
@@ -403,6 +396,14 @@ main {
             margin: 0;
         }
     }
+}
+
+main.shell.player-hidden .app-player-bar {
+    display: none;
+}
+
+main.player-hidden ~ .player-overlay {
+    display: none;
 }
 
 @media (orientation: portrait) {

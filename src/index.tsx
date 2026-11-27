@@ -25,6 +25,7 @@ import {
   stepVolume,
   toggleMute,
   params,
+  t,
 } from "@stores";
 import { handleNavClick } from "@components/HeaderNav";
 import NavBar from "@components/NavBar";
@@ -37,6 +38,10 @@ updateLang().then(() => {
 });
 
 const MiniPlayer = lazy(() => import("@components/MiniPlayer"));
+const TopBar = lazy(() => import("@components/TopBar"));
+const Sidebar = lazy(() => import("@components/Sidebar"));
+const QueuePanel = lazy(() => import("@components/QueuePanel"));
+const PlayerBar = lazy(() => import("@components/PlayerBar"));
 const ActionsMenu = lazy(() => import("@components/ActionsMenu"));
 const SnackBar = lazy(() => import("@components/SnackBar"));
 
@@ -46,6 +51,15 @@ export default function App() {
       ? window.matchMedia("(orientation: portrait)").matches
       : false,
   );
+  /* Wide viewport signal: portrait tablets join the shell instead of the
+     scroll-snap carousel, which stays exclusive to narrow screens. */
+  const wideMql =
+    typeof window !== "undefined"
+      ? window.matchMedia("(min-width: 820px)")
+      : null;
+  const [isWide, setIsWide] = createSignal(wideMql?.matches ?? false);
+
+  const useShell = () => !isPortrait() || isWide();
 
   let mainRef!: HTMLElement;
   let leftPanelRef!: HTMLDivElement;
@@ -61,6 +75,12 @@ export default function App() {
       setIsPortrait(e.matches);
     mql.addEventListener("change", updateOrientation);
     onCleanup(() => mql.removeEventListener("change", updateOrientation));
+
+    if (wideMql) {
+      const updateWide = (e: MediaQueryListEvent) => setIsWide(e.matches);
+      wideMql.addEventListener("change", updateWide);
+      onCleanup(() => wideMql.removeEventListener("change", updateWide));
+    }
 
     let scrollTimeout: number;
     const checkScrollCompletion = () => {
@@ -206,6 +226,30 @@ export default function App() {
   const Settings = navStore.settings.component;
   const Player = navStore.player.component;
 
+  /* Active view tree, shared by the carousel and shell layouts */
+  const ViewSwitch = () => (
+    <Switch>
+      <Match when={navStore.active === "home"}>
+        <Home />
+      </Match>
+      <Match when={navStore.active === "queue"}>
+        <Queue />
+      </Match>
+      <Match when={navStore.active === "list"}>
+        <List />
+      </Match>
+      <Match when={navStore.active === "settings"}>
+        <Settings />
+      </Match>
+      <Match when={navStore.active === "library"}>
+        <Library />
+      </Match>
+      <Match when={navStore.active === "search"}>
+        <Search />
+      </Match>
+    </Switch>
+  );
+
   return (
     <>
       <main
@@ -213,55 +257,68 @@ export default function App() {
         classList={{
           "player-closed": isPortrait() && !navStore.player.state,
           "player-hidden": playerHidden(),
+          shell: useShell(),
         }}
       >
-        <div class="left-panel" ref={leftPanelRef}>
+        <Show when={!useShell()}>
+          <div class="left-panel" ref={leftPanelRef}>
+            <Player />
+          </div>
+          <div class="right-panel" ref={rightPanelRef}>
+            <div class="right-panel-content">
+              <ViewSwitch />
+            </div>
+
+            <Show when={isPortrait()}>
+              <Show
+                when={
+                  !navStore.player.state &&
+                  (playerStore.playbackState !== "none" ||
+                    Boolean(playerStore.stream.id))
+                }
+              >
+                <MiniPlayer />
+              </Show>
+              <Show
+                when={
+                  navStore.active !== "list" && navStore.active !== "settings"
+                }
+              >
+                <NavBar />
+              </Show>
+            </Show>
+          </div>
+        </Show>
+
+        <Show when={useShell()}>
+          <TopBar />
+          <div class="shell-body">
+            <aside class="app-sidebar">
+              <Sidebar />
+            </aside>
+            <div class="right-panel" ref={rightPanelRef}>
+              <div class="right-panel-content">
+                <ViewSwitch />
+              </div>
+            </div>
+            <QueuePanel />
+          </div>
+          <PlayerBar />
+        </Show>
+      </main>
+
+      <Show when={useShell() && navStore.player.state}>
+        <div class="player-overlay">
+          <button
+            class="player-overlay-close"
+            aria-label={t("close")}
+            onclick={() => setNavStore("player", "state", false)}
+          >
+            <i class="ri-close-large-line"></i>
+          </button>
           <Player />
         </div>
-        <div class="right-panel" ref={rightPanelRef}>
-          <div class="right-panel-content">
-            <Switch>
-              <Match when={navStore.active === "home"}>
-                <Home />
-              </Match>
-              <Match when={navStore.active === "queue"}>
-                <Queue />
-              </Match>
-              <Match when={navStore.active === "list"}>
-                <List />
-              </Match>
-              <Match when={navStore.active === "settings"}>
-                <Settings />
-              </Match>
-              <Match when={navStore.active === "library"}>
-                <Library />
-              </Match>
-              <Match when={navStore.active === "search"}>
-                <Search />
-              </Match>
-            </Switch>
-          </div>
-
-          <Show when={isPortrait()}>
-            <Show
-              when={
-                !navStore.player.state &&
-                (playerStore.playbackState !== "none" ||
-                  Boolean(playerStore.stream.id))
-              }
-            >
-              <MiniPlayer />
-            </Show>
-            <Show
-              when={
-                navStore.active !== "list" && navStore.active !== "settings"
-              }
-            >
-              <NavBar />
-            </Show>
-          </Show>
-        </div>
-      </main>
+      </Show>
 
       <Show when={store.actionsMenu?.id}>
         <ActionsMenu />

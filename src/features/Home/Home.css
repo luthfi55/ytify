@@ -2,24 +2,169 @@
   padding-bottom: var(--size-8);
 }
 
-.home-title {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+/* --- Overview hero --- */
+.home-hero {
+  padding: var(--size-4) 0 var(--size-3);
 
-  p {
+  h2 {
     margin: 0;
-    font-size: var(--font-size-5);
-    font-weight: var(--font-weight-6);
+    font-size: var(--font-size-7);
+    font-weight: var(--font-weight-7);
+    letter-spacing: var(--font-letterspacing-1);
   }
 
-  small {
-    opacity: 0.7;
-    font-size: var(--font-size-1);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  p {
+    margin: var(--size-1) 0 0;
+    color: var(--text2);
+    font-size: var(--font-size-2);
+  }
+}
+
+/* --- Continue listening card --- */
+.home-continue {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--size-3);
+  padding: var(--size-3);
+  margin-bottom: var(--size-4);
+  background-color: var(--onBg);
+  border: var(--border);
+  border-radius: var(--roundness);
+  overflow: hidden;
+
+  img {
+    height: var(--size-11);
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: calc(var(--roundness) * 0.7);
+    border: var(--border);
+    flex-shrink: 0;
+  }
+
+  img.is-music {
+    aspect-ratio: 1;
+  }
+
+  .home-continue-details {
+    flex: 1;
+    min-width: 0;
+
+    .home-continue-label {
+      margin: 0 0 var(--size-1);
+      font-size: var(--font-size-0);
+      font-weight: var(--font-weight-6);
+      text-transform: uppercase;
+      letter-spacing: var(--font-letterspacing-2);
+      color: var(--accent);
+    }
+
+    .mediaDetails {
+      a {
+        display: block;
+        font-weight: var(--font-weight-6);
+        font-size: var(--font-size-3);
+        white-space: nowrap;
+        overflow: clip;
+        text-overflow: ellipsis;
+        color: var(--text);
+      }
+
+      p {
+        margin: 0;
+        color: var(--text2);
+        font-size: var(--font-size-1);
+        white-space: nowrap;
+        overflow: clip;
+        text-overflow: ellipsis;
+      }
+    }
+  }
+
+  #homePlayButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--size-8);
+    background: none;
+    border: none;
+    color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .home-continue-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: var(--border-size-2);
+    appearance: none;
+    border: none;
+    background: transparent;
+
+    &::-webkit-progress-bar {
+      background: transparent;
+    }
+
+    &::-moz-progress-bar {
+      background: var(--accent);
+    }
+
+    &::-webkit-progress-value {
+      background: var(--accent);
+    }
+  }
+}
+
+.home-section-label {
+  margin: var(--size-5) 0 var(--size-2);
+  font-size: var(--font-size-3);
+  font-weight: var(--font-weight-6);
+}
+
+.home-recent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2);
+}
+
+/* --- Wide shell: recommendations as a card grid --- */
+main.shell .home-feed {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: var(--size-2);
+
+  .streamItem {
+    margin-bottom: 0;
+
+    span img {
+      max-height: var(--size-10);
+      max-width: var(--size-12);
+    }
+  }
+}
+
+/* --- Narrow portrait: compact hero, horizontal recommendation cards --- */
+@media (orientation: portrait) {
+  main:not(.shell) .home-hero h2 {
+    font-size: var(--font-size-6);
+  }
+
+  main:not(.shell) .home-continue img {
+    height: var(--size-9);
+  }
+
+  main:not(.shell) .home-feed {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: var(--size-2);
+
+    .streamItem {
+      flex: 0 0 17rem;
+      scroll-snap-align: start;
+    }
   }
 }
 

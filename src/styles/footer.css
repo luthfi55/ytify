@@ -109,14 +109,20 @@
         }
 
         &::-moz-progress-bar {
-            background: linear-gradient(transparent, var(--onBg2));
-            border-bottom: var(--border-size-1) solid var(--text2);
+            background: linear-gradient(
+                transparent,
+                rgb(from var(--accent) r g b / 0.25)
+            );
+            border-bottom: var(--border-size-1) solid var(--accent);
             transition: all 1s linear;
         }
 
         &::-webkit-progress-value {
-            background: linear-gradient(transparent, var(--onBg2));
-            border-bottom: var(--border-size-1) solid var(--text2);
+            background: linear-gradient(
+                transparent,
+                rgb(from var(--accent) r g b / 0.25)
+            );
+            border-bottom: var(--border-size-1) solid var(--accent);
             transition: all 1s linear;
         }
     }

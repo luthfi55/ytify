@@ -42,6 +42,12 @@ const palette = {
     text: "#fff",
     multiplier: "0.9",
   },
+  /* Stealth Slate: fixed charcoal workspace, accent handled via [data-theme="slate"] tokens */
+  slate: {
+    bg: "#0c0f11",
+    text: "#fff",
+    multiplier: "0.9",
+  },
 };
 
 function colorInjector(colorArray: number[]) {
@@ -49,23 +55,32 @@ function colorInjector(colorArray: number[]) {
   Promise.resolve().then(() => {
     const { theme } = config;
     const scheme = theme === "auto" ? (autoDark ? "dark" : "light") : theme;
+    const isSlate = scheme === "slate";
 
     const [r, g, b] = colorArray;
 
-    if (Math.abs(r - g) < 10 && Math.abs(g - b) < 10) cssVar("--chroma", "0");
+    if (isSlate) cssVar("--chroma", "0");
+    else if (Math.abs(r - g) < 10 && Math.abs(g - b) < 10) cssVar("--chroma", "0");
     else cssVar("--chroma", "1");
 
     cssVar("--trueBg", scheme === "light" ? "var(--scheme)" : "var(--bg)");
 
-    cssVar("--source", accentDarkener(r, g, b));
+    cssVar("--source", isSlate ? "rgb(255, 45, 70)" : accentDarkener(r, g, b));
     cssVar("--bg", palette[scheme].bg);
     cssVar("--schemeMultiplier", palette[scheme].multiplier);
     cssVar("--text", palette[scheme].text);
+    if (typeof document !== "undefined")
+      document.documentElement.dataset.theme = theme;
     if (tabColor) tabColor.content = palette[scheme].bg;
   });
 }
 
 export function themer() {
+  // Stealth Slate is a fixed palette: skip artwork extraction entirely.
+  if (config.theme === "slate") {
+    colorInjector([255, 45, 70]);
+    return;
+  }
   const initColor = "220, 220, 220";
   const { stream } = playerStore;
   const { loadImage } = config;

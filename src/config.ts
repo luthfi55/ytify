@@ -75,7 +75,7 @@ export let config = {
   playerBackground: "none" as PlayerBackground,
   panelRatio: "2:5" as PanelRatio,
   roundness: "0.4rem",
-  theme: "auto" as "auto" | "light" | "dark",
+  theme: "slate" as "auto" | "light" | "dark" | "slate",
   persistentShuffle: false,
   durationFilter: "",
   similarContent: false,

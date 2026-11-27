@@ -238,5 +238,13 @@
   "home_feedback_reset": "Reset recommendation feedback",
   "home_feedback_reset_confirm": "Reset all hidden items and banned channels?",
   "home_feedback_reset_done": "Recommendation feedback reset",
-  "search_empty_hint": "Search for audio, playlists, channels, or paste a link."
+  "search_empty_hint": "Search for audio, playlists, channels, or paste a link.",
+  "settings_theming_scheme_slate": "Stealth Slate",
+  "home_greeting_morning": "Good morning",
+  "home_greeting_afternoon": "Good afternoon",
+  "home_greeting_evening": "Good evening",
+  "home_continue": "Continue listening",
+  "queue_empty": "Nothing queued yet",
+  "queue_now_playing": "Now playing",
+  "shell_open_player": "Open player"
 }

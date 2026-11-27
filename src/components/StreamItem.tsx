@@ -22,6 +22,7 @@ export default function (
   data: YTItem & {
     draggable?: boolean;
     inQueue?: boolean;
+    playing?: boolean;
     context?: {
       src: Context;
       id: string;
@@ -120,6 +121,7 @@ export default function (
         ravel: config.loadImage && !isAlbum,
         marked: data.mark?.get(data.id),
         delete: data.removeMode,
+        playing: data.playing,
       }}
       href={hostResolver("/watch?v=" + data.id)}
       ref={parent}

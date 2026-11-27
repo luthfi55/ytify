@@ -85,3 +85,55 @@ SoundDesk enforces strict single-key navigation and web music playback shortcuts
   - `Shift + ArrowLeft` / `Shift + P` / `[`: Previous track
   - `ArrowUp` / `ArrowDown`: Volume +/- 5%
   - `M`: Mute / Unmute
+
+---
+
+## 3. Stealth Slate Workspace Shell
+
+### 3.1 Theme Tokens & Dynamic Theming
+
+- The default frontend theme is **Stealth Slate** (`config.theme = "slate"`).
+- Palette tokens live in `src/styles/global.css` under `[data-theme="slate"]`:
+  - Workspace background: `#0c0f11`
+  - Panel/card surface: `#15181d`
+  - Border/muted chrome: `#272e35`
+  - Primary text: white, muted text: `--text2`
+  - Accent: `#ff2d46` (`--accent`) — reserved for play controls, progress,
+    active states, and key actions.
+- `src/modules/theme.ts` still implements artwork-derived dynamic theming for
+  the existing `auto`, `light`, and `dark` schemes. Slate is a fixed palette and
+  skips artwork extraction; `--accent` follows `--source` in dynamic schemes.
+- `--accent` is consumed by play buttons, mini/player progress, active
+  navigation, and the currently-playing queue row.
+
+### 3.2 Wide Shell Topology
+
+`src/index.tsx` switches between two layout modes without creating parallel
+state:
+
+- **Carousel mode** (narrow portrait): existing horizontal scroll-snap Player +
+  active view, floating `NavBar`, and `MiniPlayer`.
+- **Shell mode** (landscape, or portrait width >= 820px): `TopBar`, a sidebar
+  rail, the active view, an optional queue panel, and a bottom `PlayerBar`.
+  Both modes render the same `navStore`-driven view switch, store, shortcuts,
+  and history/deep-link logic.
+
+The sidebar reuses `handleNavClick`/`openSubView`. The top search launcher
+routes to the Search view and focuses `.superInput`, so suggestions, filters,
+and link capture remain a single existing surface. The queue panel mirrors
+`queueStore` via `StreamItem`; the full Queue view retains drag reordering and
+queue tools. Clicking the bottom player bar opens the existing `Player` in an
+overlay controlled by `navStore.player.state`.
+
+### 3.3 Responsive Tiers
+
+- **Desktop (>= 1280px):** full sidebar labels, main content, queue panel,
+  bottom player bar.
+- **Tablet (820–1279px):** sidebar icon rail, queue panel hidden, cards/player
+  adapt to the available width.
+- **Mobile (< 820px, portrait):** no sidebar, bottom `NavBar`, compact
+  `MiniPlayer`, compact hero, and horizontally scrolling recommendation cards.
+
+Top-bar tooltips render below their icons; player-bar and bottom-nav tooltips
+render above them. Right-edge icons anchor inward, sidebar tooltips open to the
+right of the rail, and touch devices suppress all tooltips.
